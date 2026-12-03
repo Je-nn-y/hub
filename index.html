@@ -90,7 +90,6 @@
   .card.c1 { background: #fce4e6; }                              /* 兴趣日历 · 粉（不动） */
   .card.c2 { background: #e1f5ee; }                              /* 生活记录 · 绿（不动） */
   .card.c3 { background: #f5f0fb; }                              /* 金句集装 · 更浅紫 */
-  .card.c4 { background: #fdf0db; }                              /* 视频收藏 · 橙米黄（不动） */
   .card.c5 { background: #f7efd6; }                              /* 顺手就做 · 米黄 */
   .card.c6 { background: #ece3f6; }                              /* 掐指一算 · 浅紫 */
 </style>
@@ -100,7 +99,6 @@
 
   <div class="header">
     <h1>我的生活小站</h1>
-    <div class="hint">点卡片进应用 · 右上角「排序」可拖动调整</div>
   </div>
 
   <div class="cards" id="cards">
@@ -115,7 +113,6 @@
       </div>
       <div class="meta">
         <div class="name">兴趣日历</div>
-        <div class="desc">记录每天随心的爱好与心情</div>
         <div class="last" id="last_vibe"></div>
       </div>
     </a>
@@ -129,7 +126,6 @@
       </div>
       <div class="meta">
         <div class="name">生活记录</div>
-        <div class="desc">拉屎洗头洗澡经期…随手记一笔</div>
         <div class="last" id="last_life"></div>
       </div>
     </a>
@@ -142,22 +138,7 @@
       </div>
       <div class="meta">
         <div class="name">金句集装</div>
-        <div class="desc">收集每天蹦出来的那句话</div>
         <div class="last" id="last_quote"></div>
-      </div>
-    </a>
-
-    <a class="card c4" id="card_video" href="https://je-nn-y.github.io/video/">
-      <div class="icon">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d98324" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="5" width="18" height="14" rx="3"/>
-          <path d="M10 9l5 3-5 3z"/>
-        </svg>
-      </div>
-      <div class="meta">
-        <div class="name">视频收藏</div>
-        <div class="desc">攒下有用来得及回看的小视频</div>
-        <div class="last" id="last_video"></div>
       </div>
     </a>
 
@@ -170,7 +151,6 @@
       </div>
       <div class="meta">
         <div class="name">顺手就做</div>
-        <div class="desc">攒着零碎小事，顺手就做一件</div>
         <div class="last" id="last_todo"></div>
       </div>
     </a>
@@ -186,7 +166,6 @@
       </div>
       <div class="meta">
         <div class="name">掐指一算</div>
-        <div class="desc">小六壬占一卦，看看今日吉凶</div>
         <div class="last" id="last_liuren"></div>
       </div>
     </a>
@@ -211,11 +190,10 @@
     {key:'vibe', name:'兴趣日历'},
     {key:'life', name:'生活记录'},
     {key:'quote', name:'金句集装'},
-    {key:'video', name:'视频收藏'},
     {key:'todo', name:'顺手就做'},
     {key:'liuren', name:'掐指一算'}
   ];
-  var defaultOrder = ['vibe','life','todo','liuren','quote','video'];
+  var defaultOrder = ['vibe','life','todo','liuren','quote'];
   var container = document.getElementById('cards');
 
   // 读取用户保存的顺序
