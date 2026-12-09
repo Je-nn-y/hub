@@ -87,6 +87,23 @@
   }
 
   .footer { margin-top: 30px; font-size: 12px; color: #a9a79f; text-align: center; line-height: 1.6; }
+  .reset-link { display: inline-block; margin-top: 6px; font-size: 11px; color: #a9a79f; text-decoration: underline; cursor: pointer; }
+
+  /* 同步码弹窗（页面内，不新开页） */
+  .gate { position: fixed; inset: 0; z-index: 1000; background: rgba(44,44,42,.55); display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .gate.hide { display: none; }
+  .gate-box { width: 100%; max-width: 320px; background: #fff; border-radius: 20px; padding: 28px 22px 24px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.18); }
+  .gate-box h2 { font-size: 19px; font-weight: 600; }
+  .gate-box p { margin-top: 8px; font-size: 12px; color: var(--text-soft); line-height: 1.5; }
+  .gate-input { width: 100%; margin-top: 20px; padding: 12px; font-size: 20px; text-align: center; letter-spacing: 8px; border: 1.5px solid #e5e2dc; border-radius: 12px; outline: none; background: #faf9f6; }
+  .gate-input:focus { border-color: #b39ddb; }
+  .gate-btn { width: 100%; margin-top: 12px; padding: 13px; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .gate-btn.primary { background: #2c2c2a; color: #fff; }
+  .gate-btn.ghost { background: #f1efe9; color: #6b6b66; margin-top: 10px; }
+  .gate-err { min-height: 16px; margin-top: 8px; font-size: 12px; color: #e53935; }
+  .gate-step { display: none; }
+  .gate-step.on { display: block; }
+
   .card.c1 { background: #fce4e6; }                              /* 兴趣日历 · 粉（不动） */
   .card.c2 { background: #e1f5ee; }                              /* 生活记录 · 绿（不动） */
   .card.c3 { background: #f5f0fb; }                              /* 金句集装 · 更浅紫 */
@@ -95,6 +112,24 @@
 </style>
 </head>
 <body>
+  <div class="gate" id="gate">
+    <div class="gate-box">
+      <div class="gate-step on" id="gateStepCode">
+        <h2>输入同步码</h2>
+        <p>输入同步码进入小站</p>
+        <input class="gate-input" id="gateInput" type="text" inputmode="numeric" maxlength="8" placeholder="····" autocomplete="off">
+        <div class="gate-err" id="gateErr"></div>
+        <button class="gate-btn primary" id="gateNext" type="button">进入</button>
+      </div>
+      <div class="gate-step" id="gateStepRole">
+        <h2>这台是主端吗？</h2>
+        <p>主端：把你这里的数据作为基准<br>跳过：不填充任何数据</p>
+        <button class="gate-btn primary" id="gateMaster" type="button">是，设为主端</button>
+        <button class="gate-btn ghost" id="gateSkip" type="button">跳过</button>
+      </div>
+    </div>
+  </div>
+
   <button class="sort-btn" id="sortBtn" type="button" aria-label="排序">≡</button>
 
   <div class="header">
@@ -171,7 +206,7 @@
     </a>
   </div>
 
-  <div class="footer">点卡片进入对应应用 · 用系统返回键回到这里</div>
+  <div class="footer">点卡片进入对应应用 · 用系统返回键回到这里<br><span class="reset-link" id="resetRole">重选设备身份</span></div>
 
 <script>
 (function(){
@@ -301,6 +336,52 @@
   }
   container.addEventListener('pointerup', endDrag);
   container.addEventListener('pointercancel', endDrag);
+
+  // ===== 同步码弹窗 =====
+  var SYNC_CODE = '99';
+  var gate      = document.getElementById('gate');
+  var stepCode  = document.getElementById('gateStepCode');
+  var stepRole  = document.getElementById('gateStepRole');
+  var gateInput = document.getElementById('gateInput');
+  var gateErr   = document.getElementById('gateErr');
+
+  function showStep(which){
+    stepCode.classList.toggle('on', which === 'code');
+    stepRole.classList.toggle('on', which === 'role');
+    gateErr.textContent = '';
+  }
+  function enterSite(){ gate.classList.add('hide'); }
+  function openGate(){ gate.classList.remove('hide'); gateInput.value = ''; showStep('code'); }
+
+  // 主端：把本机现有数据存成基准快照
+  function saveMasterSnapshot(){
+    var snap = {
+      order: lsGet('hub_order') || defaultOrder.join(','),
+      last: {}
+    };
+    apps.forEach(function(a){ snap.last[a.key] = parseInt(lsGet('hub_app_last_'+a.key)||'0',10); });
+    lsSet('hub_master_data', JSON.stringify(snap));
+  }
+
+  document.getElementById('gateNext').addEventListener('click', function(){
+    if(gateInput.value.trim() !== SYNC_CODE){ gateErr.textContent = '同步码不对，再试一次'; return; }
+    var role = lsGet('hub_sync_role');
+    if(role === 'master' || role === 'skip') enterSite();   // 已设置过 → 直接进入
+    else showStep('role');                                   // 首次 → 选身份
+  });
+  gateInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') document.getElementById('gateNext').click(); });
+
+  document.getElementById('gateMaster').addEventListener('click', function(){
+    lsSet('hub_sync_role', 'master');
+    saveMasterSnapshot();
+    enterSite();
+  });
+  document.getElementById('gateSkip').addEventListener('click', function(){
+    lsSet('hub_sync_role', 'skip');
+    // 跳过：不填充任何数据，本机原样保留
+    enterSite();
+  });
+  document.getElementById('resetRole').addEventListener('click', openGate);
 
   // 返回时（bfcache）重渲染，避免显示旧文字
   window.addEventListener('pageshow', function(e){ if(e.persisted) renderLast(); });
