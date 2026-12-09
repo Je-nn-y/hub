@@ -11,24 +11,24 @@
     --card-bg: #ffffff;
     --text: #2c2c2a;
     --text-soft: #6b6b66;
-    --radius: 20px;
+    --radius: 24px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
-    background: var(--bg);
+    background: linear-gradient(180deg, #faf9f6 0%, #f3f1ec 100%);
     color: var(--text);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: calc(env(safe-area-inset-top) + 40px) 16px calc(env(safe-area-inset-bottom) + 32px);
+    padding: calc(env(safe-area-inset-top) + 44px) 16px calc(env(safe-area-inset-bottom) + 32px);
   }
-  .header { text-align: center; margin-bottom: 22px; }
-  .header h1 { font-size: 24px; font-weight: 600; letter-spacing: 1px; }
+  .header { text-align: center; margin-bottom: 26px; }
+  .header h1 { font-size: 24px; font-weight: 600; letter-spacing: 2px; }
   .hint { margin-top: 10px; font-size: 12px; color: #a9a79f; }
-  .cards { width: 100%; max-width: 440px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .cards { width: 100%; max-width: 440px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
   .card {
     position: relative;
     display: flex;
@@ -37,19 +37,33 @@
     text-align: center;
     background: var(--card-bg);
     border-radius: var(--radius);
-    padding: 22px 12px 24px;
+    padding: 26px 12px 24px;
     text-decoration: none;
     color: inherit;
-    border: 1.5px solid transparent;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-    transition: transform .12s ease;
+    border: 1px solid rgba(255,255,255,.75);
+    box-shadow: 0 12px 26px -14px var(--sh, rgba(0,0,0,.16)), 0 2px 6px -3px rgba(0,0,0,.05);
+    transition: transform .16s ease, box-shadow .16s ease;
+    overflow: hidden;
   }
-  .card:active { transform: scale(0.97); }
-  .icon { width: 58px; height: 58px; border-radius: 18px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.06); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .meta { margin-top: 12px; }
-  .meta .name { font-size: 16px; font-weight: 600; }
+  .card::before {
+    content: "";
+    position: absolute; inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(155deg, rgba(255,255,255,.6) 0%, rgba(255,255,255,.12) 55%, rgba(255,255,255,0) 100%);
+    pointer-events: none;
+  }
+  .card:active { transform: scale(0.97); box-shadow: 0 6px 16px -10px var(--sh, rgba(0,0,0,.16)); }
+  .icon {
+    position: relative; z-index: 1;
+    width: 56px; height: 56px; border-radius: 18px;
+    background: rgba(255,255,255,.4);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .meta { position: relative; z-index: 1; margin-top: 14px; }
+  .meta .name { font-size: 16px; font-weight: 600; letter-spacing: .6px; }
   .meta .desc { margin-top: 4px; font-size: 11px; color: var(--text-soft); line-height: 1.45; }
-  .meta .last { margin-top: 7px; font-size: 11px; color: #b0a79b; min-height: 14px; }
+  .meta .last { margin-top: 8px; font-size: 11px; color: #a49e93; min-height: 14px; letter-spacing: .2px; }
+  .meta .last::before { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: currentColor; margin-right: 5px; vertical-align: middle; opacity: .75; }
   .meta .last.never, .meta .last.stale { color: #e53935; font-weight: 600; }
 
   /* 排序按钮（右上角） */
@@ -59,12 +73,12 @@
     right: 14px;
     z-index: 50;
     border: none;
-    background: #2c2c2a;
+    background: rgba(44,44,42,.92);
     color: #fff;
     font-size: 13px;
     padding: 9px 15px;
     border-radius: 999px;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+    box-shadow: 0 6px 18px -7px rgba(0,0,0,.35);
     cursor: pointer;
   }
   .sort-btn.active { background: #e53935; }
@@ -79,7 +93,7 @@
     color: #c9c6bf;
     line-height: 1;
   }
-  .cards.sorting .card.dragging { cursor: grabbing; box-shadow: 0 12px 30px rgba(0,0,0,0.22); transform: scale(1.05); }
+  .cards.sorting .card.dragging { cursor: grabbing; box-shadow: 0 20px 44px -14px rgba(0,0,0,.32); transform: scale(1.05); }
   .placeholder {
     border: 2px dashed #c9c6bf;
     border-radius: var(--radius);
@@ -87,11 +101,11 @@
   }
 
   .footer { margin-top: 30px; font-size: 12px; color: #a9a79f; text-align: center; line-height: 1.6; }
-  .card.c1 { background: #fce4e6; }                              /* 兴趣日历 · 粉（不动） */
-  .card.c2 { background: #e1f5ee; }                              /* 生活记录 · 绿（不动） */
-  .card.c3 { background: #f5f0fb; }                              /* 金句集装 · 更浅紫 */
-  .card.c5 { background: #f7efd6; }                              /* 顺手就做 · 米黄 */
-  .card.c6 { background: #ece3f6; }                              /* 掐指一算 · 浅紫 */
+  .card.c1 { background: #fce4e6; --sh: rgba(206,116,140,.30); } /* 兴趣日历 · 粉（不动） */
+  .card.c2 { background: #e1f5ee; --sh: rgba(74,150,126,.28); }  /* 生活记录 · 绿（不动） */
+  .card.c3 { background: #f5f0fb; --sh: rgba(139,104,178,.24); } /* 金句集装 · 更浅紫 */
+  .card.c5 { background: #f7efd6; --sh: rgba(168,138,80,.28); }  /* 顺手就做 · 米黄 */
+  .card.c6 { background: #ece3f6; --sh: rgba(128,100,176,.26); } /* 掐指一算 · 浅紫 */
 </style>
 </head>
 <body>
@@ -104,7 +118,7 @@
   <div class="cards" id="cards">
     <a class="card c1" id="card_vibe" href="https://je-nn-y.github.io/vibe/">
       <div class="icon">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e26d8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e26d8a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="4" width="18" height="17" rx="3"/>
           <line x1="3" y1="9" x2="21" y2="9"/>
           <line x1="8" y1="2" x2="8" y2="6"/>
@@ -119,7 +133,7 @@
 
     <a class="card c2" id="card_life" href="https://je-nn-y.github.io/life/">
       <div class="icon">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M11 20C5 18 4 11 4 5c7 0 14 2 14 9 0 3-2 6-7 6z"/>
           <path d="M9 17c2-4 5-6 8-7"/>
         </svg>
@@ -132,7 +146,7 @@
 
     <a class="card c3" id="card_quote" href="https://je-nn-y.github.io/quote/">
       <div class="icon">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9557b5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9557b5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
         </svg>
       </div>
@@ -144,7 +158,7 @@
 
     <a class="card c5" id="card_todo" href="https://je-nn-y.github.io/Stuff/">
       <div class="icon">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#b5894e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#b5894e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="9"/>
           <path d="M8 12l3 3 5-6"/>
         </svg>
@@ -157,7 +171,7 @@
 
     <a class="card c6" id="card_liuren" href="https://je-nn-y.github.io/liuren/">
       <div class="icon">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7e57c2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7e57c2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <rect x="4" y="4" width="16" height="16" rx="3"/>
           <line x1="8" y1="9" x2="16" y2="9"/>
           <line x1="8" y1="12" x2="16" y2="12"/>
